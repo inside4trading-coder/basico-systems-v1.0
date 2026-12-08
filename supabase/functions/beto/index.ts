@@ -8,12 +8,16 @@
 //   3. beto_finish (solo service_role) guarda la respuesta, tokens y costo;
 //      las fallidas no gastan cuota.
 // Secretos (en Supabase, nunca en Vercel ni en el repo): OPENROUTER_API_KEY
-// (la misma del Estudio) y, opcional, BETO_MODEL.
+// (la misma del Estudio) y, opcional, BETO_MODEL (modelo principal).
+// Si el principal falla o lo retiran, OpenRouter pasa solo al siguiente de la
+// lista (parámetro `models`).
 
 import { createClient } from "npm:@supabase/supabase-js@2.99.3";
 import { buildSystemPrompt, resolveTool, toolSchemas, trimResult, type BetoContext, type Kpi, type LinkBlock } from "../_shared/beto-tools.ts";
 
-const DEFAULT_MODEL = "google/gemini-2.5-flash";
+// Principal y respaldos, en orden. OpenRouter retira modelos sin aviso
+// (gemini-2.5-flash dejó de existir el 8-dic-2026): con respaldos [B]eto sigue.
+const DEFAULT_MODELS = ["anthropic/claude-haiku-5.5", "google/gemini-3.1-flash-lite", "openai/gpt-5-mini"];
 const MAX_ROUNDS = 5;
 const MAX_CALLS_PER_ROUND = 4;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -47,7 +51,10 @@ Deno.serve(async (req) => {
 
   const apiKey = Deno.env.get("OPENROUTER_API_KEY");
   if (!apiKey) return json({ error: "[B]eto no está configurado todavía. Avisa a soporte." });
-  const model = Deno.env.get("BETO_MODEL") || DEFAULT_MODEL;
+  const primary = Deno.env.get("BETO_MODEL")?.trim();
+  const models = primary ? [primary, ...DEFAULT_MODELS.filter((m) => m !== primary)].slice(0, 3) : DEFAULT_MODELS;
+  // El modelo que respondió de verdad (lo dice OpenRouter); se guarda con la respuesta.
+  let model = models[0];
   const apiUrl = Deno.env.get("BETO_API_URL") || "https://openrouter.ai/api/v1/chat/completions";
 
   let body: { conversation_id?: unknown; message?: unknown; page?: unknown };
@@ -116,7 +123,7 @@ Deno.serve(async (req) => {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model,
+        models,
         messages,
         tools: schemas,
         tool_choice: allowTools ? "auto" : "none",
@@ -135,6 +142,7 @@ Deno.serve(async (req) => {
     tokensOut += data?.usage?.completion_tokens ?? 0;
     if (typeof data?.usage?.cost === "number") cost = (cost ?? 0) + data.usage.cost;
     lastFinish = data?.choices?.[0]?.finish_reason ?? null;
+    if (typeof data?.model === "string" && data.model) model = data.model;
     return data?.choices?.[0]?.message as ChatMessage | undefined;
   };
 
