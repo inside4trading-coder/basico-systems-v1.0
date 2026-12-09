@@ -18,6 +18,9 @@ export interface SaleRow {
   void_reason: string | null;
   /** Factura emitida aparte (máquina fiscal o imprenta digital), si se anotó. */
   invoice_number: string | null;
+  /** Impresora fiscal: null si la venta no va a la impresora. */
+  fiscal_status: "pending" | "printed" | null;
+  fiscal_number: string | null;
 }
 
 export interface SaleDetailItem {
@@ -55,7 +58,7 @@ function useTenantKey() {
 }
 
 const n = (v: unknown) => Number(v ?? 0);
-const SALE_COLUMNS = "id, number, status, session_id, sold_at, total, base_currency, customer_name, void_reason, invoice_number";
+const SALE_COLUMNS = "id, number, status, session_id, sold_at, total, base_currency, customer_name, void_reason, invoice_number, fiscal_status, fiscal_number";
 
 /** Ventas de la caja o, con texto, búsqueda por número o cliente en todas. */
 export function useSales(sessionId: string, query: string) {

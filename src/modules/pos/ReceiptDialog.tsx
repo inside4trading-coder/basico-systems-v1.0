@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { fetchSaleReceipt, type SaleReceipt } from "./api";
+import FiscalBlock from "./fiscal/FiscalBlock";
 import { printReceipt, receiptHtml, storePaper, storedPaper, type PaperWidth, type ReceiptHeader } from "./receipt";
 
 /**
@@ -15,7 +16,7 @@ export default function ReceiptDialog({
   header,
   onClose,
 }: {
-  target: { saleId: string } | { local: SaleReceipt } | null;
+  target: { saleId: string; fresh?: boolean } | { local: SaleReceipt } | null;
   header: ReceiptHeader;
   onClose: () => void;
 }) {
@@ -54,6 +55,7 @@ export default function ReceiptDialog({
         ) : (
           !sale.isError && <p className="mono-cap text-xs text-muted-foreground">Cargando nota…</p>
         )}
+        {saleId && <FiscalBlock key={saleId} saleId={saleId} auto={Boolean(target && "saleId" in target && target.fresh)} />}
         <div className="flex items-center justify-center gap-2" role="group" aria-label="Ancho del papel">
           {([58, 80] as const).map((w) => (
             <Button key={w} size="sm" variant={paper === w ? "default" : "outline"} onClick={() => choose(w)}>

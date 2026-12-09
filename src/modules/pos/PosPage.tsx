@@ -188,7 +188,7 @@ function Terminal({ session, onLeave }: { session: CashSession; onLeave: () => v
   const hold = useHoldCart(session.location_id);
   const resume = useResumeCart<CartDraft>(session.location_id);
   const [history, setHistory] = useState(false);
-  const [receipt, setReceipt] = useState<{ saleId: string } | { local: SaleReceipt } | null>(null);
+  const [receipt, setReceipt] = useState<{ saleId: string; fresh?: boolean } | { local: SaleReceipt } | null>(null);
   const [localResults, setLocalResults] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
@@ -398,7 +398,7 @@ function Terminal({ session, onLeave }: { session: CashSession; onLeave: () => v
       finishSale();
       setLastSaleId(res.sale_id);
       writeStorage(lastSaleKey, res.sale_id);
-      setReceipt({ saleId: res.sale_id });
+      setReceipt({ saleId: res.sale_id, fresh: true });
     } catch (err) {
       if (isNetworkError(err) && !input.coupon) return queueOffline({ ...input, soldAt }, result);
       toast.error("No se registró la venta", { description: (err as Error).message });

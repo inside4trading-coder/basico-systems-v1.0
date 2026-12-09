@@ -21,6 +21,8 @@ import ChannelsSection from "./ChannelsSection";
 import CouponsSection from "./CouponsSection";
 import ClosingReminderSection from "./ClosingReminderSection";
 import ExportSection from "./ExportSection";
+import FiscalPrinterSection from "./FiscalPrinterSection";
+import { useFiscalEnabled } from "@/modules/pos/fiscal/api";
 import PlanSection from "./PlanSection";
 import RateSection from "./RateSection";
 import { parseAmount } from "@/modules/inventory/import/preview";
@@ -51,6 +53,7 @@ const errorToast = (title: string) => (err: Error) => toast.error(title, { descr
 export default function SettingsPage() {
   const { can } = useTenant();
   useHashScroll();
+  const fiscal = useFiscalEnabled();
   if (!(can("config.negocio") || can("caja.cupones") || can("caja.cajeros"))) return <Navigate to="/" replace />;
   // Cada sección tiene un id: el menú lateral lleva directo a ella (/configuracion#tasa).
   const section = (id: string, node: React.ReactNode) => (
@@ -66,6 +69,7 @@ export default function SettingsPage() {
         <>
           {section("tasa", <RateSection />)}
           {section("impuestos", <TaxSection />)}
+          {fiscal && section("impresora-fiscal", <FiscalPrinterSection />)}
           {section("pagos", <PaymentMethodsSection />)}
         </>
       )}
