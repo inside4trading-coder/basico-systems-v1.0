@@ -14,6 +14,7 @@ import { useCashMovement, useCloseSession, useSessionSummary, type SessionSummar
 import { cashCurrencyLabel } from "@/core/money";
 import { formatMoney } from "./cart";
 import { parseAmount } from "./usePosMoney";
+import ReportZButton from "./fiscal/ReportZButton";
 
 export function CashMovementDialog({
   sessionId,
@@ -220,9 +221,12 @@ export function CloseSessionDialog({
               );
             })}
             {result ? (
-              <Button type="button" className="h-12 w-full" onClick={onClosed}>
-                Listo
-              </Button>
+              <>
+                <ReportZButton />
+                <Button type="button" className="h-12 w-full" onClick={onClosed}>
+                  Listo
+                </Button>
+              </>
             ) : (
               <>
                 <div className="space-y-1">

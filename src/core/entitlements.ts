@@ -19,6 +19,7 @@ export const ENTITLEMENT_DEFAULTS = {
   estudio: false,
   cashea: false,
   beto: false,
+  impresora_fiscal: false,
   // Funciones
   can_export: true,
   // Cuotas

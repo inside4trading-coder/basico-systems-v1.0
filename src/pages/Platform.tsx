@@ -37,6 +37,7 @@ const ADDONS = [
   { key: "estudio", label: "Estudio de IA" },
   { key: "cashea", label: "Cashea" },
   { key: "beto", label: "[B]eto (asistente IA)" },
+  { key: "impresora_fiscal", label: "Impresora fiscal" },
 ] as const;
 
 const QUOTAS = [

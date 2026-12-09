@@ -22,6 +22,7 @@ import { formatMoney, formatQty } from "../cart";
 import { parseAmount } from "../usePosMoney";
 import { useCreateReturn, useSaleDetail, useSales, useSetInvoice, useVoidSale, type SaleDetail } from "./api";
 import { refundInCurrency, returnTotal, returnableQty } from "./returns";
+import { FISCAL_FEATURES } from "../fiscal/agent";
 
 const NO_REFUND = "none";
 const when = (iso: string) => new Date(iso).toLocaleString("es-VE", { timeZone: "America/Caracas", dateStyle: "short", timeStyle: "short" });
@@ -78,6 +79,7 @@ export default function SalesSheet({ open, onOpenChange, sessionId, sessionOpen,
                       <div className="flex shrink-0 flex-col items-end gap-1">
                         <span className="num font-semibold">{formatMoney(s.total, s.base_currency)}</span>
                         {s.status === "voided" && <Badge variant="secondary">Anulada</Badge>}
+                        {s.status === "completed" && s.fiscal_status === "pending" && <Badge variant="outline">Pendiente fiscal</Badge>}
                       </div>
                     </button>
                   </li>
@@ -215,6 +217,7 @@ function VoidDialog({ sale, onClose }: { sale: SaleDetail; onClose: () => void }
         <DialogHeader>
           <DialogTitle>Anular {sale.number}</DialogTitle>
         </DialogHeader>
+        {sale.fiscal_status === "printed" && !FISCAL_FEATURES.creditNote && <CreditNoteNotice />}
         <form onSubmit={submit} className="space-y-3">
           <p className="text-sm text-muted-foreground">
             Vuelve el stock, sale de la gaveta el efectivo cobrado (y vuelve el vuelto) y se anulan sus entradas en Administración. No se puede deshacer.
@@ -273,6 +276,7 @@ function ReturnDialog({ sale, methods, sessionId, onClose }: { sale: SaleDetail;
         <DialogHeader>
           <DialogTitle>Devolver de {sale.number}</DialogTitle>
         </DialogHeader>
+        {sale.fiscal_status === "printed" && !FISCAL_FEATURES.creditNote && <CreditNoteNotice />}
         <form onSubmit={submit} className="space-y-3">
           <ul className="space-y-2">
             {lines.map((l) => (
@@ -363,5 +367,15 @@ function InvoiceField({ sale, editable }: { sale: SaleDetail; editable: boolean 
         onKeyDown={(e) => e.key === "Enter" && commit()}
       />
     </label>
+  );
+}
+
+/** La nota de crédito fiscal espera el protocolo de la impresora. */
+function CreditNoteNotice() {
+  return (
+    <p role="note" className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground">
+      Esta venta salió por la impresora fiscal. La nota de crédito fiscal todavía no se emite desde aquí: hazla en la impresora y anota
+      el número en el motivo.
+    </p>
   );
 }
