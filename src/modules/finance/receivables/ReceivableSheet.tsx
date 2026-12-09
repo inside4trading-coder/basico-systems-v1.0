@@ -13,6 +13,7 @@ import { formatMoney } from "@/modules/pos/cart";
 import { caracasToday } from "@/modules/reports/dates";
 import type { FinanceAccount } from "../api";
 import { formatDay } from "../lib";
+import NoAccountsNotice from "../NoAccountsNotice";
 import { useCancelReceivable, useReceivableCollections, useReceivableFinancingPayments, useVoidCollection, type Receivable, type ReceivableInstallment } from "./api";
 import { CollectDialog, CommissionDialog, CoverDialog } from "./dialogs";
 import { INSTALLMENT_STATE_LABEL, installmentLeft, installmentState } from "./lib";
@@ -95,6 +96,7 @@ export default function ReceivableSheet({ receivable, accounts, onClose }: { rec
                 )}
               </div>
             )}
+            {open && accounts.length === 0 && <NoAccountsNotice action="cobros" />}
 
             <section className="space-y-2">
               <h3 className="mono-cap text-[10px] text-muted-foreground">Cuotas</h3>

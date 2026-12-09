@@ -25,6 +25,7 @@ import {
 } from "../api";
 import { DUE_STATE_LABEL, IMPORTANCE_LABEL, dueState, formatDay, isOpen, relativeDay, remaining } from "../lib";
 import { EditInstanceDialog, PayDialog, ReasonDialog } from "./dialogs";
+import NoAccountsNotice from "../NoAccountsNotice";
 import LinkPaymentDialog from "./LinkPaymentDialog";
 import { ACCEPTED_PROOFS, pickProofs } from "./proofs";
 
@@ -147,7 +148,7 @@ export default function InstanceSheet({ instance, obligation, accounts, onClose 
                 </Button>
               )}
             </div>
-            {usable.length === 0 && open && <p className="text-xs text-muted-foreground">Crea una cuenta en la pestaña Cuentas para registrar pagos.</p>}
+            {usable.length === 0 && open && <NoAccountsNotice action="pagos" />}
 
             <section className="space-y-2">
               <h3 className="mono-cap text-[10px] text-muted-foreground">Pagos</h3>
