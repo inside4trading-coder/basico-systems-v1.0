@@ -11,6 +11,7 @@ import { formatMoney } from "@/modules/pos/cart";
 import { caracasToday } from "@/modules/reports/dates";
 import { proofUrl, type FinanceAccount } from "../api";
 import { formatDay } from "../lib";
+import NoAccountsNotice from "../NoAccountsNotice";
 import { ACCEPTED_PROOFS, pickProofs } from "../obligations/proofs";
 import { useAttachPayableProofs, useCancelPayable, usePayablePayments, useVoidPayablePayment, type Payable } from "./api";
 import { CreditNoteDialog, DocumentDialog, PayDialog } from "./dialogs";
@@ -105,7 +106,7 @@ export default function PayableSheet({ payable, accounts, onClose }: { payable: 
                 {p.document_kind === "delivery_note" ? "Cambiar a factura" : "Corregir documento"}
               </Button>
             )}
-            {open && accounts.length === 0 && <p className="text-xs text-muted-foreground">Crea una cuenta en «Cuentas» para registrar pagos.</p>}
+            {open && operator && accounts.length === 0 && <NoAccountsNotice action="pagos" />}
 
             <section className="space-y-2">
               <h3 className="mono-cap text-[10px] text-muted-foreground">Cuotas</h3>
