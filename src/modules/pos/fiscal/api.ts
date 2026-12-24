@@ -5,6 +5,7 @@ import { useTenant } from "@/core/tenant-context";
 import { useEntitlements } from "@/core/useEntitlements";
 import {
   agentInvoice,
+  agentReportX,
   agentReportZ,
   buildAgentInvoice,
   FiscalError,
@@ -114,6 +115,10 @@ export function usePrintFiscal() {
       qc.invalidateQueries({ queryKey: ["pos", "sales"] });
     },
   });
+}
+
+export function useReportX() {
+  return useMutation({ mutationFn: (pairing: AgentPairing) => agentReportX(pairing) });
 }
 
 export function useReportZ() {

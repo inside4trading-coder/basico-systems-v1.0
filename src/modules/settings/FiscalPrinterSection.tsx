@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { agentStatus, DEFAULT_AGENT_URL, normalizeAgentUrl, type AgentStatus } from "@/modules/pos/fiscal/agent";
 import { useAgentPairing } from "@/modules/pos/fiscal/api";
+import PrintTestButton from "@/modules/pos/fiscal/PrintTestButton";
 
 /**
  * Impresora fiscal en esta caja: se empareja el navegador con el agente local
@@ -81,6 +82,7 @@ export default function FiscalPrinterSection() {
             <Button type="button" variant="outline" disabled={testing} onClick={test}>
               {testing ? "Probando…" : "Probar conexión"}
             </Button>
+            <PrintTestButton pairing={pairing} />
             <Button
               type="button"
               variant="ghost"
@@ -94,6 +96,11 @@ export default function FiscalPrinterSection() {
           </>
         )}
       </form>
+      {pairing && (
+        <p className="text-xs text-muted-foreground">
+          «Imprimir prueba» saca un reporte X: el resumen del día en papel. No es una factura y no cierra el día fiscal.
+        </p>
+      )}
       {status && (
         <div className="space-y-1 rounded-lg border p-3 text-sm" role="status">
           <p>
