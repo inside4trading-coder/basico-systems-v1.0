@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   agentInvoice,
+  agentReportX,
   agentStatus,
   buildAgentInvoice,
   FiscalError,
@@ -106,6 +107,14 @@ describe("llamadas al agente", () => {
     expect(url).toBe("http://127.0.0.1:7357/factura");
     expect(init.method).toBe("POST");
     expect((init.headers as Record<string, string>)["X-Agent-Key"]).toBe("clave");
+  });
+
+  it("la impresión de prueba pide el reporte X, nunca el Z ni una factura", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ok: true, reporte: "X" }), { status: 200 }));
+    await agentReportX({ url: "http://127.0.0.1:7357", key: "clave" }, fetcher);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher.mock.calls[0][0]).toBe("http://127.0.0.1:7357/reporte-x");
+    expect(fetcher.mock.calls[0][1].method).toBe("POST");
   });
 
   it("convierte la respuesta de error del agente en FiscalError", async () => {

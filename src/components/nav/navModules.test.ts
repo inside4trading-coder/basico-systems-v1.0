@@ -28,6 +28,14 @@ describe("visibleModules", () => {
     expect(labels).not.toContain("Importar y exportar");
   });
 
+  it("la impresora fiscal sale en Configuración solo si el negocio la tiene encendida", () => {
+    const labels = (role: TenantRole, modules: Modules) =>
+      visibleModules(asRole(role), modules).flatMap((m) => m.groups.flatMap((g) => g.items.map((i) => i.label)));
+    expect(labels("owner", plan)).not.toContain("Impresora fiscal");
+    expect(labels("owner", { ...plan, impresora_fiscal: true })).toContain("Impresora fiscal");
+    expect(labels("cajero", { ...plan, impresora_fiscal: true })).not.toContain("Impresora fiscal");
+  });
+
   it("sin el módulo del plan no sale", () => {
     expect(keys("owner", { ...plan, administracion: false })).not.toContain("administracion");
   });

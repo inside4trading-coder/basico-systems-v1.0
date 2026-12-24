@@ -9,12 +9,15 @@ import type { Capability } from "@/core/capabilities";
 import type { ModuleKey } from "@/core/entitlements";
 import { BetoIcon } from "@/modules/beto/brand";
 
+type PlanKey = ModuleKey | "impresora_fiscal";
+
 export interface NavItem {
   label: string;
   /** Ruta con `?tab=` o `#sección` opcionales. */
   to: string;
   capability?: Capability;
-  module?: ModuleKey;
+  /** Módulo o función del plan que tiene que estar encendido. */
+  module?: PlanKey;
 }
 
 export interface NavGroup {
@@ -201,6 +204,7 @@ export const NAV_MODULES: NavModule[] = [
         label: "Ventas",
         items: [
           { label: "Sedes y cajas", to: "/sedes", capability: "config.sedes" },
+          { label: "Impresora fiscal", to: "/configuracion#impresora-fiscal", capability: "config.negocio", module: "impresora_fiscal" },
           { label: "Métodos de pago", to: "/configuracion#pagos", capability: "config.negocio" },
           { label: "Cajeros", to: "/configuracion#cajeros", capability: "caja.cajeros" },
           { label: "Canales de venta", to: "/configuracion#canales", capability: "config.negocio" },
@@ -213,7 +217,7 @@ export const NAV_MODULES: NavModule[] = [
 ];
 
 export type Can = (capability: Capability) => boolean;
-export type Modules = Partial<Record<ModuleKey, boolean>>;
+export type Modules = Partial<Record<PlanKey, boolean>>;
 
 /** Módulos con sus submódulos visibles para este usuario y este plan; sin submódulos visibles, el módulo no sale. */
 export function visibleModules(can: Can, modules: Modules, all: NavModule[] = NAV_MODULES): NavModule[] {
