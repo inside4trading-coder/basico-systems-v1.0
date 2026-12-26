@@ -3,7 +3,7 @@
 // Port de supabase/functions/sublime-bcv-rate (basicosystems@f551478b):
 //   * Fuente principal: la página del BCV, que publica la "fecha valor" (el
 //     día desde el que rige la tasa). Su servidor envía mal la cadena de
-//     certificados, así que se le agrega el intermedio correcto
+//     certificados, así que se le agregan los intermedios correctos
 //     (_shared/bcv-ca.ts) solo para esa petición.
 //   * Respaldo: DolarAPI, que replica la tasa oficial con la misma fecha valor.
 //   * Sin tasa manual aquí: la tasa propia o de emergencia del negocio va en
@@ -21,7 +21,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2.99.3";
 import { caracasDate, parseBcvHtml, parseRate, type Rate } from "../_shared/bcv.ts";
-import { BCV_INTERMEDIATE_CA } from "../_shared/bcv-ca.ts";
+import { BCV_INTERMEDIATE_CAS } from "../_shared/bcv-ca.ts";
 
 const BCV_URL = "https://www.bcv.org.ve/";
 const DOLARAPI = { USD: "https://ve.dolarapi.com/v1/dolares", EUR: "https://ve.dolarapi.com/v1/euros" };
@@ -55,11 +55,11 @@ async function fetchWithTimeout(url: string, init: RequestInit = {}) {
   }
 }
 
-/** Cliente HTTP que confía además en el intermedio que el BCV no envía. */
+/** Cliente HTTP que confía además en los intermedios que el BCV no envía. */
 let bcvClientError: string | null = null;
 function bcvClient(): Deno.HttpClient | undefined {
   try {
-    return Deno.createHttpClient({ caCerts: [BCV_INTERMEDIATE_CA] });
+    return Deno.createHttpClient({ caCerts: BCV_INTERMEDIATE_CAS });
   } catch (err) {
     bcvClientError = (err as Error).message;
     return undefined;
